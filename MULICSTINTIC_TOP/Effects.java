@@ -1,0 +1,125 @@
+package top.mulicstintic;
+
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.particle.DustParticleEffect;
+import net.minecraft.particle.ParticleEffect;
+import net.minecraft.particle.ParticleTypes;
+
+/** Косметичні частки. Бачите їх тільки ви. */
+public final class Effects {
+    private static int age;
+    private static boolean wasOnGround = true;
+    private static int jumpAge = -1;
+    private static double jumpX, jumpY, jumpZ;
+
+    public static void tick(MinecraftClient client) {
+        ClientPlayerEntity player = client.player;
+        if (player == null || client.world == null || client.isPaused()) return;
+        age++;
+
+        double x = player.getX(), y = player.getY(), z = player.getZ();
+        double top = y + player.getHeight();
+        boolean thirdPerson = !client.options.getPerspective().isFirstPerson();
+
+        if (Feature.CHINA_HAT.enabled && thirdPerson && age % 2 == 0) {
+            for (int ring = 0; ring < 4; ring++) {
+                circle(client, dust(ring * 2, 0.5f), x, top + 0.3 - ring * 0.08, z, 0.08 + ring * 0.18, 6 + ring * 7);
+            }
+        }
+        if (Feature.HALO.enabled && thirdPerson && age % 2 == 0) {
+            circle(client, dust(0, 0.6f), x, top + 0.4, z, 0.35, 18);
+        }
+        if (Feature.WINGS.enabled && thirdPerson && age % 3 == 0) wings(client, player);
+        if (Feature.TRAIL.enabled && player.getVelocity().horizontalLengthSquared() > 0.001) {
+            add(client, dust(age, 0.9f), x, y + 0.15, z);
+            add(client, dust(age + 4, 0.7f), x, y + 0.45, z);
+        }
+        if (Feature.AURA.enabled) {
+            double angle = age * 0.3;
+            double h = y + (age % 40) / 20.0;
+            add(client, ParticleTypes.END_ROD, x + Math.cos(angle) * 0.8, h, z + Math.sin(angle) * 0.8);
+            add(client, ParticleTypes.END_ROD, x - Math.cos(angle) * 0.8, h, z - Math.sin(angle) * 0.8);
+        }
+
+        // коло, що розходиться від точки стрибка
+        if (wasOnGround && !player.isOnGround() && player.getVelocity().y > 0) {
+            jumpAge = 0;
+            jumpX = x;
+            jumpY = y;
+            jumpZ = z;
+        }
+        wasOnGround = player.isOnGround();
+        if (jumpAge >= 0) {
+            if (Feature.JUMP_CIRCLES.enabled) {
+                double radius = 0.3 + jumpAge * 0.18;
+                circle(client, dust(jumpAge, 0.6f), jumpX, jumpY + 0.05, jumpZ, radius, 14 + jumpAge * 4);
+            }
+            if (++jumpAge > 7) jumpAge = -1;
+        }
+
+        LivingEntity target = Target.current;
+        if (Feature.TARGET_RING.enabled && target != null) {
+            double h = target.getY() + target.getHeight() * (0.5 + 0.5 * Math.sin(age * 0.2));
+            double radius = target.getWidth() * 0.9;
+            for (int i = 0; i < 3; i++) {
+                double a = age * 0.35 + i * Math.PI * 2 / 3;
+                add(client, dust(i * 3, 0.8f),
+                        target.getX() + Math.cos(a) * radius, h, target.getZ() + Math.sin(a) * radius);
+            }
+        }
+    }
+
+    public static void hit(MinecraftClient client, LivingEntity entity) {
+        double y = entity.getY() + entity.getHeight() / 2;
+        for (int i = 0; i < 20; i++) {
+            client.world.addParticleClient(i % 2 == 0 ? ParticleTypes.ENCHANTED_HIT : ParticleTypes.FIREWORK,
+                    entity.getX(), y, entity.getZ(),
+                    (Math.random() - 0.5) * 0.6, (Math.random() - 0.3) * 0.5, (Math.random() - 0.5) * 0.6);
+        }
+    }
+
+    public static void kill(MinecraftClient client, LivingEntity entity) {
+        for (int i = 0; i < 80; i++) {
+            client.world.addParticleClient(ParticleTypes.TOTEM_OF_UNDYING,
+                    entity.getX(), entity.getY() + 1, entity.getZ(),
+                    (Math.random() - 0.5), Math.random(), (Math.random() - 0.5));
+        }
+    }
+
+    private static void wings(MinecraftClient client, ClientPlayerEntity player) {
+        double yaw = Math.toRadians(player.getBodyYaw());
+        double backX = Math.sin(yaw) * 0.35, backZ = -Math.cos(yaw) * 0.35;
+        double sideX = Math.cos(yaw), sideZ = Math.sin(yaw);
+        double flap = 0.85 + 0.15 * Math.sin(age * 0.25);
+        for (int side = -1; side <= 1; side += 2) {
+            for (int i = 1; i <= 8; i++) {
+                double out = (0.1 + i * 0.12) * flap * side;
+                double up = 1.15 + Math.sin(i / 8.0 * Math.PI * 0.8) * 0.55;
+                for (int feather = 0; feather < 1 + (8 - i) / 3; feather++) {
+                    add(client, dust(i + feather, 0.5f),
+                            player.getX() + backX + sideX * out,
+                            player.getY() + up - feather * 0.2,
+                            player.getZ() + backZ + sideZ * out);
+                }
+            }
+        }
+    }
+
+    private static ParticleEffect dust(int offset, float size) {
+        return new DustParticleEffect(Config.color(offset) & 0xFFFFFF, size);
+    }
+
+    private static void circle(MinecraftClient client, ParticleEffect effect,
+                               double x, double y, double z, double radius, int points) {
+        for (int i = 0; i < points; i++) {
+            double a = Math.PI * 2 * i / points + age * 0.1;
+            add(client, effect, x + Math.cos(a) * radius, y, z + Math.sin(a) * radius);
+        }
+    }
+
+    private static void add(MinecraftClient client, ParticleEffect effect, double x, double y, double z) {
+        client.world.addParticleClient(effect, x, y, z, 0, 0, 0);
+    }
+}
