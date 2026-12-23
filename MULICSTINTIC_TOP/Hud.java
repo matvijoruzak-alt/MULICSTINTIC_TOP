@@ -52,7 +52,9 @@ public final class Hud {
     public static void render(DrawContext ctx, RenderTickCounter counter) {
         MinecraftClient client = MinecraftClient.getInstance();
         ClientPlayerEntity player = client.player;
-        if (player == null || client.world == null || client.options.hudHidden) return;
+        if (player == null || client.world == null) return;
+        tick(client); // щокадру, щоб CPS не губив швидкі кліки
+        if (client.options.hudHidden) return;
 
         TextRenderer font = client.textRenderer;
         int width = ctx.getScaledWindowWidth();
@@ -91,7 +93,12 @@ public final class Hud {
         if (Feature.COORDS.active()) {
             info.add(String.format("XYZ: %.1f / %.1f / %.1f", player.getX(), player.getY(), player.getZ()));
         }
-        if (Feature.DIRECTION.active()) info.add("Направление: " + player.getHorizontalFacing().asString());
+        if (Feature.DIRECTION.active()) info.add("Направление: " + switch (player.getHorizontalFacing()) {
+            case NORTH -> "север";
+            case SOUTH -> "юг";
+            case WEST -> "запад";
+            default -> "восток";
+        });
         if (Feature.SPEED.active()) {
             info.add(String.format("Скорость: %.2f б/с", player.getVelocity().horizontalLength() * 20));
         }

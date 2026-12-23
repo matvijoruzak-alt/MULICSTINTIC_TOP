@@ -40,7 +40,6 @@ public class Mulicstintic implements ClientModInitializer {
             }
             Extras.tick(client);
             Info.tick(client);
-            Hud.tick(client);
             Target.tick(client);
             Effects.tick(client);
         });

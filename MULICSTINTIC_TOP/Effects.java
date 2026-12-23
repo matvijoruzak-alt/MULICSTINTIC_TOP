@@ -44,6 +44,11 @@ public final class Effects {
         }
 
         if (age % 3 == 0) ambientAll(client, player);
+        if (player.getVelocity().horizontalLengthSquared() > 0.001) {
+            if (Feature.FLAME_TRAIL.active()) add(client, ParticleTypes.FLAME, x, y + 0.1, z);
+            if (Feature.SOUL_TRAIL.active()) add(client, ParticleTypes.SOUL_FIRE_FLAME, x, y + 0.25, z);
+            if (Feature.CLOUD_STEPS.active() && age % 3 == 0) add(client, ParticleTypes.CLOUD, x, y + 0.05, z);
+        }
         shapes(client, player, x, y, z, top, thirdPerson);
 
         // коло, що розходиться від точки стрибка
@@ -79,15 +84,12 @@ public final class Effects {
         if (Feature.CHERRY.active()) ambient(client, ParticleTypes.CHERRY_LEAVES, player);
         if (Feature.HEARTS.active()) ambient(client, ParticleTypes.HEART, player);
         if (Feature.NOTES.active()) ambient(client, ParticleTypes.NOTE, player);
-        if (Feature.FLAME_TRAIL.active()) ambient(client, ParticleTypes.FLAME, player);
-        if (Feature.SOUL_TRAIL.active()) ambient(client, ParticleTypes.SOUL_FIRE_FLAME, player);
         if (Feature.SPARKS.active()) ambient(client, ParticleTypes.ELECTRIC_SPARK, player);
         if (Feature.RUNES.active()) ambient(client, ParticleTypes.ENCHANT, player);
         if (Feature.PORTAL.active()) ambient(client, ParticleTypes.PORTAL, player);
         if (Feature.STARS.active()) ambient(client, ParticleTypes.END_ROD, player);
         if (Feature.GLOW.active()) ambient(client, ParticleTypes.GLOW, player);
         if (Feature.WAX.active()) ambient(client, ParticleTypes.WAX_ON, player);
-        if (Feature.CLOUD_STEPS.active()) ambient(client, ParticleTypes.CLOUD, player);
         if (Feature.EMERALDS.active()) ambient(client, ParticleTypes.HAPPY_VILLAGER, player);
         if (Feature.MAGIC.active()) ambient(client, ParticleTypes.WITCH, player);
         if (Feature.CRIT_AURA.active()) ambient(client, ParticleTypes.CRIT, player);
