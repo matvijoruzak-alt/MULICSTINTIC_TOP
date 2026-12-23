@@ -111,8 +111,16 @@ public final class Hud {
             Runtime rt = Runtime.getRuntime();
             info.add("RAM: " + (rt.totalMemory() - rt.freeMemory()) / 1048576 + " / " + rt.maxMemory() / 1048576 + " MB");
         }
+        Info.add(info, client, player);
+        int startY = y, lineX = 2, columnWidth = 0;
         for (String line : info) {
-            box(ctx, font, line, 2, y, 0xFFFFFFFF);
+            if (y > height - 112) {
+                y = startY;
+                lineX += columnWidth + 12;
+                columnWidth = 0;
+            }
+            box(ctx, font, line, lineX, y, 0xFFFFFFFF);
+            columnWidth = Math.max(columnWidth, font.getWidth(line));
             y += 12;
         }
 
@@ -200,6 +208,7 @@ public final class Hud {
         }
 
         Extras.render(ctx, client, player, width, height);
+        Overlay.render(ctx, client, player, width, height);
 
         long since = System.currentTimeMillis() - noticeAt;
         if (Feature.NOTIFICATIONS.active() && noticeFeature != null && since < 2000) {

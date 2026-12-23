@@ -17,10 +17,12 @@ public final class Extras {
     private static final int[] speed = new int[60];
     private static int ticks;
     private static int combo;
-    private static long lastHit;
+    static long lastHit;
+    static int totalHits;
 
     public static void hit() {
         combo++;
+        totalHits++;
         lastHit = System.currentTimeMillis();
     }
 

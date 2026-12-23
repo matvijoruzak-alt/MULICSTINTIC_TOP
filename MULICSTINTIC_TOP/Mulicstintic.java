@@ -10,6 +10,7 @@ import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
@@ -38,6 +39,7 @@ public class Mulicstintic implements ClientModInitializer {
                 client.setScreen(new MainMenuScreen());
             }
             Extras.tick(client);
+            Info.tick(client);
             Hud.tick(client);
             Target.tick(client);
             Effects.tick(client);
@@ -53,6 +55,8 @@ public class Mulicstintic implements ClientModInitializer {
                     client.player.playSound(SoundEvents.ENTITY_ARROW_HIT_PLAYER, 0.5f, 1.2f);
                 }
                 if (Feature.HIT_PARTICLES.active()) Effects.hit(client, living);
+                if (Feature.HIT_HEARTS.active()) Effects.burst(client, ParticleTypes.HEART, living);
+                if (Feature.HIT_FLAME.active()) Effects.burst(client, ParticleTypes.FLAME, living);
             }
             return ActionResult.PASS;
         });

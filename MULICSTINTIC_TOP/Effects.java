@@ -43,6 +43,9 @@ public final class Effects {
             add(client, ParticleTypes.END_ROD, x - Math.cos(angle) * 0.8, h, z - Math.sin(angle) * 0.8);
         }
 
+        if (age % 3 == 0) ambientAll(client, player);
+        shapes(client, player, x, y, z, top, thirdPerson);
+
         // коло, що розходиться від точки стрибка
         if (wasOnGround && !player.isOnGround() && player.getVelocity().y > 0) {
             jumpAge = 0;
@@ -71,12 +74,78 @@ public final class Effects {
         }
     }
 
+    private static void ambientAll(MinecraftClient client, ClientPlayerEntity player) {
+        if (Feature.SNOW.active()) ambient(client, ParticleTypes.SNOWFLAKE, player);
+        if (Feature.CHERRY.active()) ambient(client, ParticleTypes.CHERRY_LEAVES, player);
+        if (Feature.HEARTS.active()) ambient(client, ParticleTypes.HEART, player);
+        if (Feature.NOTES.active()) ambient(client, ParticleTypes.NOTE, player);
+        if (Feature.FLAME_TRAIL.active()) ambient(client, ParticleTypes.FLAME, player);
+        if (Feature.SOUL_TRAIL.active()) ambient(client, ParticleTypes.SOUL_FIRE_FLAME, player);
+        if (Feature.SPARKS.active()) ambient(client, ParticleTypes.ELECTRIC_SPARK, player);
+        if (Feature.RUNES.active()) ambient(client, ParticleTypes.ENCHANT, player);
+        if (Feature.PORTAL.active()) ambient(client, ParticleTypes.PORTAL, player);
+        if (Feature.STARS.active()) ambient(client, ParticleTypes.END_ROD, player);
+        if (Feature.GLOW.active()) ambient(client, ParticleTypes.GLOW, player);
+        if (Feature.WAX.active()) ambient(client, ParticleTypes.WAX_ON, player);
+        if (Feature.CLOUD_STEPS.active()) ambient(client, ParticleTypes.CLOUD, player);
+        if (Feature.EMERALDS.active()) ambient(client, ParticleTypes.HAPPY_VILLAGER, player);
+        if (Feature.MAGIC.active()) ambient(client, ParticleTypes.WITCH, player);
+        if (Feature.CRIT_AURA.active()) ambient(client, ParticleTypes.CRIT, player);
+    }
+
+    private static void ambient(MinecraftClient client, ParticleEffect effect, ClientPlayerEntity player) {
+        double angle = Math.random() * Math.PI * 2;
+        double radius = 0.7 + Math.random() * 1.8;
+        add(client, effect, player.getX() + Math.cos(angle) * radius,
+                player.getY() + Math.random() * 2.6, player.getZ() + Math.sin(angle) * radius);
+    }
+
+    private static boolean wasAirborne;
+
+    private static void shapes(MinecraftClient client, ClientPlayerEntity player,
+                               double x, double y, double z, double top, boolean thirdPerson) {
+        if (Feature.SPIRAL.active()) {
+            double a = age * 0.5;
+            add(client, dust(age, 0.7f), x + Math.cos(a) * 0.7, y + (age % 30) / 15.0, z + Math.sin(a) * 0.7);
+        }
+        if (Feature.ORBIT.active()) {
+            for (int i = 0; i < 3; i++) {
+                double a = age * 0.2 + i * Math.PI * 2 / 3;
+                add(client, dust(i * 5, 0.9f), x + Math.cos(a) * 1.1, y + 1 + Math.sin(a + i) * 0.6,
+                        z + Math.sin(a) * 1.1);
+            }
+        }
+        if (Feature.FEET_RING.active() && age % 2 == 0) {
+            circle(client, dust(2, 0.6f), x, y + 0.05, z, 0.8, 22);
+        }
+        if (Feature.CROWN.active() && thirdPerson && age % 2 == 0) {
+            circle(client, dust(1, 0.5f), x, top + 0.15, z, 0.28, 16);
+            for (int i = 0; i < 6; i++) {
+                double a = Math.PI * 2 * i / 6;
+                add(client, dust(i, 0.6f), x + Math.cos(a) * 0.28, top + 0.32, z + Math.sin(a) * 0.28);
+            }
+        }
+        if (wasAirborne && player.isOnGround() && Feature.LAND_WAVE.active()) {
+            for (int ring = 1; ring <= 3; ring++) {
+                circle(client, dust(ring * 3, 0.8f), x, y + 0.05, z, ring * 0.5, ring * 14);
+            }
+        }
+        wasAirborne = !player.isOnGround();
+    }
+
     public static void hit(MinecraftClient client, LivingEntity entity) {
         double y = entity.getY() + entity.getHeight() / 2;
         for (int i = 0; i < 20; i++) {
             client.world.addParticleClient(i % 2 == 0 ? ParticleTypes.ENCHANTED_HIT : ParticleTypes.FIREWORK,
                     entity.getX(), y, entity.getZ(),
                     (Math.random() - 0.5) * 0.6, (Math.random() - 0.3) * 0.5, (Math.random() - 0.5) * 0.6);
+        }
+    }
+
+    public static void burst(MinecraftClient client, ParticleEffect effect, LivingEntity entity) {
+        for (int i = 0; i < 8; i++) {
+            add(client, effect, entity.getX() + Math.random() - 0.5,
+                    entity.getY() + Math.random() * entity.getHeight(), entity.getZ() + Math.random() - 0.5);
         }
     }
 

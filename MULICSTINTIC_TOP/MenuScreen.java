@@ -5,11 +5,16 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
+import java.util.Arrays;
+import java.util.List;
+
 public class MenuScreen extends Screen {
-    private static final int W = 360, H = 200, SIDE = 84, COL = 132, ROW = 17;
+    private static final int W = 360, H = 220, SIDE = 84, COL = 132, ROW = 17;
     private static final float[] anim = new float[Feature.values().length];
     private static Feature.Category tab = Feature.Category.HUD;
     private final Screen parent;
+    private static final int PAGE = 14;
+    private static int page;
     private float open;
 
     public MenuScreen(Screen parent) {
@@ -41,20 +46,19 @@ public class MenuScreen extends Screen {
         ctx.drawCenteredTextWithShadow(textRenderer, "MULIC", x + SIDE / 2, y + 10, Config.color(0));
         ctx.drawCenteredTextWithShadow(textRenderer, "STINTIC", x + SIDE / 2, y + 20, Config.color(4));
 
-        int ty = y + 40;
+        int ty = y + 34;
         for (Feature.Category category : Feature.Category.values()) {
             if (category == tab) Draw.round(ctx, x + 6, ty, SIDE - 12, 18, 6, Draw.alpha(Config.color(0), 90));
             ctx.drawTextWithShadow(textRenderer, category.title, x + 14, ty + 5,
                     category == tab ? 0xFFFFFFFF : 0xFF9090A0);
-            ty += 22;
+            ty += 21;
         }
         Draw.round(ctx, x + 6, y + H - 24, SIDE - 12, 18, 6, 0xFF22222F);
         ctx.drawCenteredTextWithShadow(textRenderer, Config.THEMES[Config.theme], x + SIDE / 2, y + H - 19, Config.color(0));
 
         ctx.drawTextWithShadow(textRenderer, tab.title, x + SIDE + 12, y + 12, 0xFFFFFFFF);
         int index = 0;
-        for (Feature f : Feature.values()) {
-            if (f.category != tab) continue;
+        for (Feature f : visible()) {
             int fx = x + SIDE + 8 + index % 2 * (COL + 4);
             int fy = y + 30 + index / 2 * (ROW + 3);
             int i = f.ordinal();
@@ -70,8 +74,11 @@ public class MenuScreen extends Screen {
             Draw.round(ctx, fx + COL - 21 + (int) (anim[i] * 10), fy + 6, 6, 6, 3, 0xFFFFFFFF);
             index++;
         }
+        String pages = "<   " + (page + 1) + " / " + pageCount() + "   >";
+        Draw.round(ctx, x + W - 90, y + H - 24, 80, 18, 6, 0xFF22222F);
+        ctx.drawCenteredTextWithShadow(textRenderer, pages, x + W - 50, y + H - 19, 0xFFFFFFFF);
         if (Feature.onServer && Feature.SERVER_SAFE.enabled) {
-            ctx.drawTextWithShadow(textRenderer, "Жовті функції вимкнені на сервері", x + SIDE + 12, y + H - 14, 0xFFE0A040);
+            ctx.drawTextWithShadow(textRenderer, "Жовті: вимкнені тут", x + SIDE + 12, y + H - 19, 0xFFE0A040);
         }
     }
 
@@ -79,21 +86,25 @@ public class MenuScreen extends Screen {
     public boolean mouseClicked(Click click, boolean doubled) {
         double mx = click.x(), my = click.y();
         int x = left(), y = top();
-        int ty = y + 40;
+        int ty = y + 34;
         for (Feature.Category category : Feature.Category.values()) {
             if (inside(mx, my, x + 6, ty, SIDE - 12, 18)) {
                 tab = category;
+                page = 0;
                 return true;
             }
-            ty += 22;
+            ty += 21;
         }
         if (inside(mx, my, x + 6, y + H - 24, SIDE - 12, 18)) {
             Config.theme = (Config.theme + 1) % Config.THEMES.length;
             return true;
         }
+        if (inside(mx, my, x + W - 90, y + H - 24, 80, 18)) {
+            turn(mx < x + W - 50 ? -1 : 1);
+            return true;
+        }
         int index = 0;
-        for (Feature f : Feature.values()) {
-            if (f.category != tab) continue;
+        for (Feature f : visible()) {
             int fx = x + SIDE + 8 + index % 2 * (COL + 4);
             int fy = y + 30 + index / 2 * (ROW + 3);
             if (inside(mx, my, fx, fy, COL, ROW)) {
@@ -104,6 +115,29 @@ public class MenuScreen extends Screen {
             index++;
         }
         return super.mouseClicked(click, doubled);
+    }
+
+    private static List<Feature> inTab() {
+        return Arrays.stream(Feature.values()).filter(f -> f.category == tab).toList();
+    }
+
+    private static int pageCount() {
+        return Math.max(1, (inTab().size() + PAGE - 1) / PAGE);
+    }
+
+    private static List<Feature> visible() {
+        List<Feature> all = inTab();
+        return all.subList(page * PAGE, Math.min(all.size(), (page + 1) * PAGE));
+    }
+
+    private static void turn(int step) {
+        page = Math.floorMod(page + step, pageCount());
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+        if (vertical != 0) turn(vertical > 0 ? -1 : 1);
+        return true;
     }
 
     private static boolean inside(double mx, double my, int x, int y, int w, int h) {
