@@ -12,6 +12,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.2.1
+      - run: |
+          cp *.java src/main/java/top/mulicstintic/
+          mv src/main/java/top/mulicstintic/GameRendererMixin.java src/main/java/top/mulicstintic/mixin/
+        working-directory: MULICSTINTIC_TOP
       - run: gradle build
         working-directory: MULICSTINTIC_TOP
       - uses: actions/upload-artifact@v4
