@@ -6,9 +6,11 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
@@ -30,7 +32,12 @@ public class Mulicstintic implements ClientModInitializer {
         HudElementRegistry.addLast(Identifier.of("mulicstintic_top", "hud"), Hud::render);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (menuKey.wasPressed()) client.setScreen(new MenuScreen());
+            while (menuKey.wasPressed()) client.setScreen(new MenuScreen(null));
+            Feature.onServer = client.getCurrentServerEntry() != null;
+            if (!MainMenuScreen.vanilla && Feature.MAIN_MENU.active() && client.currentScreen instanceof TitleScreen) {
+                client.setScreen(new MainMenuScreen());
+            }
+            Extras.tick(client);
             Hud.tick(client);
             Target.tick(client);
             Effects.tick(client);
@@ -41,7 +48,11 @@ public class Mulicstintic implements ClientModInitializer {
             if (world.isClient() && player == client.player && entity instanceof LivingEntity living
                     && !living.isInvisible()) {
                 Target.set(living);
-                if (Feature.HIT_PARTICLES.enabled) Effects.hit(client, living);
+                Extras.hit();
+                if (Feature.HIT_SOUND.active()) {
+                    client.player.playSound(SoundEvents.ENTITY_ARROW_HIT_PLAYER, 0.5f, 1.2f);
+                }
+                if (Feature.HIT_PARTICLES.active()) Effects.hit(client, living);
             }
             return ActionResult.PASS;
         });

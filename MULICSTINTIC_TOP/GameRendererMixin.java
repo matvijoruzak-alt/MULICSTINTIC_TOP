@@ -21,7 +21,7 @@ public class GameRendererMixin {
     private void mulicstintic$applyZoom(Camera camera, float tickDelta, boolean changingFov,
                                    CallbackInfoReturnable<Float> cir) {
         if (!changingFov) return;
-        boolean zooming = Feature.ZOOM.enabled && Mulicstintic.zoomKey != null && Mulicstintic.zoomKey.isPressed();
+        boolean zooming = Feature.ZOOM.active() && Mulicstintic.zoomKey != null && Mulicstintic.zoomKey.isPressed();
         long now = System.currentTimeMillis();
         float step = Math.min(1f, (now - mulicstintic$last) / 80f);
         mulicstintic$last = now;

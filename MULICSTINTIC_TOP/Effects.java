@@ -23,20 +23,20 @@ public final class Effects {
         double top = y + player.getHeight();
         boolean thirdPerson = !client.options.getPerspective().isFirstPerson();
 
-        if (Feature.CHINA_HAT.enabled && thirdPerson && age % 2 == 0) {
+        if (Feature.CHINA_HAT.active() && thirdPerson && age % 2 == 0) {
             for (int ring = 0; ring < 4; ring++) {
                 circle(client, dust(ring * 2, 0.5f), x, top + 0.3 - ring * 0.08, z, 0.08 + ring * 0.18, 6 + ring * 7);
             }
         }
-        if (Feature.HALO.enabled && thirdPerson && age % 2 == 0) {
+        if (Feature.HALO.active() && thirdPerson && age % 2 == 0) {
             circle(client, dust(0, 0.6f), x, top + 0.4, z, 0.35, 18);
         }
-        if (Feature.WINGS.enabled && thirdPerson && age % 3 == 0) wings(client, player);
-        if (Feature.TRAIL.enabled && player.getVelocity().horizontalLengthSquared() > 0.001) {
+        if (Feature.WINGS.active() && thirdPerson && age % 3 == 0) wings(client, player);
+        if (Feature.TRAIL.active() && player.getVelocity().horizontalLengthSquared() > 0.001) {
             add(client, dust(age, 0.9f), x, y + 0.15, z);
             add(client, dust(age + 4, 0.7f), x, y + 0.45, z);
         }
-        if (Feature.AURA.enabled) {
+        if (Feature.AURA.active()) {
             double angle = age * 0.3;
             double h = y + (age % 40) / 20.0;
             add(client, ParticleTypes.END_ROD, x + Math.cos(angle) * 0.8, h, z + Math.sin(angle) * 0.8);
@@ -52,7 +52,7 @@ public final class Effects {
         }
         wasOnGround = player.isOnGround();
         if (jumpAge >= 0) {
-            if (Feature.JUMP_CIRCLES.enabled) {
+            if (Feature.JUMP_CIRCLES.active()) {
                 double radius = 0.3 + jumpAge * 0.18;
                 circle(client, dust(jumpAge, 0.6f), jumpX, jumpY + 0.05, jumpZ, radius, 14 + jumpAge * 4);
             }
@@ -60,7 +60,7 @@ public final class Effects {
         }
 
         LivingEntity target = Target.current;
-        if (Feature.TARGET_RING.enabled && target != null) {
+        if (Feature.TARGET_RING.active() && target != null) {
             double h = target.getY() + target.getHeight() * (0.5 + 0.5 * Math.sin(age * 0.2));
             double radius = target.getWidth() * 0.9;
             for (int i = 0; i < 3; i++) {

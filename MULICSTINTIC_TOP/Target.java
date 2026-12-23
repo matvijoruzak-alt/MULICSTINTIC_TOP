@@ -27,7 +27,7 @@ public final class Target {
         if (current == null) return;
 
         if (current.isDead()) {
-            if (Feature.KILL_EFFECT.enabled && System.currentTimeMillis() - seenAt < 2000) Effects.kill(client, current);
+            if (Feature.KILL_EFFECT.active() && System.currentTimeMillis() - seenAt < 2000) Effects.kill(client, current);
             current = null;
         } else if (current.isRemoved() || current.isInvisible() || !player.canSee(current)
                 || player.squaredDistanceTo(current) > 64

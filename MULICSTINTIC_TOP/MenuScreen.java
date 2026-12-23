@@ -6,93 +6,113 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
 public class MenuScreen extends Screen {
-    private static final int COL = 112, ROW = 15, GAP = 8, HEAD = 20;
+    private static final int W = 360, H = 200, SIDE = 84, COL = 132, ROW = 17;
     private static final float[] anim = new float[Feature.values().length];
+    private static Feature.Category tab = Feature.Category.HUD;
+    private final Screen parent;
     private float open;
 
-    public MenuScreen() {
+    public MenuScreen(Screen parent) {
         super(Text.literal("MULICSTINTIC_TOP"));
+        this.parent = parent;
     }
 
-    private int startX() {
-        int count = Feature.Category.values().length;
-        return (width - count * COL - (count - 1) * GAP) / 2;
+    private int left() {
+        return (width - W) / 2;
     }
 
-    private int startY() {
-        return 30;
+    private int top() {
+        return (height - H) / 2;
     }
 
     @Override
     public void renderBackground(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        ctx.fill(0, 0, width, height, 0x80000000);
+        ctx.fill(0, 0, width, height, 0xA0000000);
     }
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         open = Draw.approach(open, 1f, delta * 0.35f);
-        int slide = (int) ((1f - open) * 40);
+        int x = left(), y = top() + (int) ((1f - open) * 40);
 
-        ctx.drawCenteredTextWithShadow(textRenderer, "MULICSTINTIC_TOP", width / 2, 12, Config.color(0));
+        Draw.round(ctx, x, y, W, H, 10, 0xF00E0E15);
+        Draw.round(ctx, x, y, SIDE, H, 10, 0xFF15151F);
+        Draw.accent(ctx, x + 10, y, W - 20, 2);
+        ctx.drawCenteredTextWithShadow(textRenderer, "MULIC", x + SIDE / 2, y + 10, Config.color(0));
+        ctx.drawCenteredTextWithShadow(textRenderer, "STINTIC", x + SIDE / 2, y + 20, Config.color(4));
 
-        int x = startX();
+        int ty = y + 40;
         for (Feature.Category category : Feature.Category.values()) {
-            int y = startY() + slide;
-            int rows = 0;
-            for (Feature f : Feature.values()) if (f.category == category) rows++;
-
-            Draw.round(ctx, x, y, COL, HEAD + rows * ROW + 4, 6, Draw.PANEL);
-            ctx.drawCenteredTextWithShadow(textRenderer, category.title, x + COL / 2, y + 6, 0xFFFFFFFF);
-            Draw.accent(ctx, x + 8, y + HEAD - 3, COL - 16, 1);
-
-            int row = y + HEAD;
-            for (Feature f : Feature.values()) {
-                if (f.category != category) continue;
-                int i = f.ordinal();
-                anim[i] = Draw.approach(anim[i], f.enabled ? 1f : 0f, delta * 0.3f);
-                boolean hover = inside(mouseX, mouseY, x + 3, row, COL - 6, ROW - 1);
-                if (hover) Draw.round(ctx, x + 3, row, COL - 6, ROW - 1, 4, 0x30FFFFFF);
-                int a = (int) (anim[i] * 90);
-                if (a > 8) Draw.round(ctx, x + 3, row, COL - 6, ROW - 1, 4, Draw.alpha(Config.color(row / 8), a));
-                int textX = x + 8 + (int) (anim[i] * 3);
-                ctx.drawTextWithShadow(textRenderer, f.title, textX, row + 3, f.enabled ? 0xFFFFFFFF : 0xFF8A8A99);
-                row += ROW;
-            }
-            x += COL + GAP;
+            if (category == tab) Draw.round(ctx, x + 6, ty, SIDE - 12, 18, 6, Draw.alpha(Config.color(0), 90));
+            ctx.drawTextWithShadow(textRenderer, category.title, x + 14, ty + 5,
+                    category == tab ? 0xFFFFFFFF : 0xFF9090A0);
+            ty += 22;
         }
+        Draw.round(ctx, x + 6, y + H - 24, SIDE - 12, 18, 6, 0xFF22222F);
+        ctx.drawCenteredTextWithShadow(textRenderer, Config.THEMES[Config.theme], x + SIDE / 2, y + H - 19, Config.color(0));
 
-        int bx = width / 2 - 60, by = height - 24;
-        Draw.round(ctx, bx, by, 120, 16, 6, Draw.PANEL);
-        ctx.drawCenteredTextWithShadow(textRenderer, "Тема: " + Config.THEMES[Config.theme],
-                width / 2, by + 4, Config.color(0));
+        ctx.drawTextWithShadow(textRenderer, tab.title, x + SIDE + 12, y + 12, 0xFFFFFFFF);
+        int index = 0;
+        for (Feature f : Feature.values()) {
+            if (f.category != tab) continue;
+            int fx = x + SIDE + 8 + index % 2 * (COL + 4);
+            int fy = y + 30 + index / 2 * (ROW + 3);
+            int i = f.ordinal();
+            anim[i] = Draw.approach(anim[i], f.enabled ? 1f : 0f, delta * 0.3f);
+            boolean hover = inside(mouseX, mouseY, fx, fy, COL, ROW);
+            Draw.round(ctx, fx, fy, COL, ROW, 5, hover ? 0xFF2A2A3A : 0xFF191924);
+            ctx.drawTextWithShadow(textRenderer, f.title, fx + 5, fy + 5,
+                    f.blocked() ? 0xFFE0A040 : f.enabled ? 0xFFFFFFFF : 0xFF808090);
+            Draw.round(ctx, fx + COL - 22, fy + 5, 18, 8, 4, 0xFF333344);
+            if (anim[i] > 0.05f) {
+                Draw.round(ctx, fx + COL - 22, fy + 5, 18, 8, 4, Draw.alpha(Config.color(index), (int) (anim[i] * 255)));
+            }
+            Draw.round(ctx, fx + COL - 21 + (int) (anim[i] * 10), fy + 6, 6, 6, 3, 0xFFFFFFFF);
+            index++;
+        }
+        if (Feature.onServer && Feature.SERVER_SAFE.enabled) {
+            ctx.drawTextWithShadow(textRenderer, "Жовті функції вимкнені на сервері", x + SIDE + 12, y + H - 14, 0xFFE0A040);
+        }
     }
 
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
         double mx = click.x(), my = click.y();
-        if (inside(mx, my, width / 2 - 60, height - 24, 120, 16)) {
+        int x = left(), y = top();
+        int ty = y + 40;
+        for (Feature.Category category : Feature.Category.values()) {
+            if (inside(mx, my, x + 6, ty, SIDE - 12, 18)) {
+                tab = category;
+                return true;
+            }
+            ty += 22;
+        }
+        if (inside(mx, my, x + 6, y + H - 24, SIDE - 12, 18)) {
             Config.theme = (Config.theme + 1) % Config.THEMES.length;
             return true;
         }
-        int x = startX();
-        for (Feature.Category category : Feature.Category.values()) {
-            int row = startY() + HEAD;
-            for (Feature f : Feature.values()) {
-                if (f.category != category) continue;
-                if (inside(mx, my, x + 3, row, COL - 6, ROW - 1)) {
-                    f.enabled = !f.enabled;
-                    Hud.notify(f);
-                    return true;
-                }
-                row += ROW;
+        int index = 0;
+        for (Feature f : Feature.values()) {
+            if (f.category != tab) continue;
+            int fx = x + SIDE + 8 + index % 2 * (COL + 4);
+            int fy = y + 30 + index / 2 * (ROW + 3);
+            if (inside(mx, my, fx, fy, COL, ROW)) {
+                f.enabled = !f.enabled;
+                Hud.notify(f);
+                return true;
             }
-            x += COL + GAP;
+            index++;
         }
         return super.mouseClicked(click, doubled);
     }
 
     private static boolean inside(double mx, double my, int x, int y, int w, int h) {
         return mx >= x && mx < x + w && my >= y && my < y + h;
+    }
+
+    @Override
+    public void close() {
+        client.setScreen(parent);
     }
 
     @Override

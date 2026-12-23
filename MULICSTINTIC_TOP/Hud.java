@@ -30,6 +30,7 @@ public final class Hud {
     private static final ArrayDeque<Long> leftClicks = new ArrayDeque<>();
     private static final ArrayDeque<Long> rightClicks = new ArrayDeque<>();
     private static boolean leftWas, rightWas;
+    private static final long START = System.currentTimeMillis();
 
     public static void notify(Feature feature) {
         noticeFeature = feature;
@@ -58,7 +59,7 @@ public final class Hud {
         int width = ctx.getScaledWindowWidth();
         int height = ctx.getScaledWindowHeight();
 
-        if (Feature.VIGNETTE.enabled) {
+        if (Feature.VIGNETTE.active()) {
             int c = (Config.color(0) & 0xFFFFFF) | 0x50000000;
             ctx.fillGradient(0, 0, width, 24, c, c & 0xFFFFFF);
             ctx.fillGradient(0, height - 24, width, height, c & 0xFFFFFF, c);
@@ -66,7 +67,7 @@ public final class Hud {
 
         // Лівий верхній кут
         int y = 4;
-        if (Feature.WATERMARK.enabled) {
+        if (Feature.WATERMARK.active()) {
             String name = "MULICSTINTIC_TOP";
             int ping = 0;
             if (client.getNetworkHandler() != null) {
@@ -88,16 +89,27 @@ public final class Hud {
             y += 20;
         }
         List<String> info = new ArrayList<>();
-        if (Feature.COORDS.enabled) {
+        if (Feature.COORDS.active()) {
             info.add(String.format("XYZ: %.1f / %.1f / %.1f", player.getX(), player.getY(), player.getZ()));
         }
-        if (Feature.DIRECTION.enabled) info.add("Напрямок: " + player.getHorizontalFacing().asString());
-        if (Feature.SPEED.enabled) {
+        if (Feature.DIRECTION.active()) info.add("Напрямок: " + player.getHorizontalFacing().asString());
+        if (Feature.SPEED.active()) {
             info.add(String.format("Швидкість: %.2f б/с", player.getVelocity().horizontalLength() * 20));
         }
-        if (Feature.GAME_TIME.enabled) {
+        if (Feature.GAME_TIME.active()) {
             long ticks = client.world.getTimeOfDay() % 24000;
             info.add(String.format("У світі: %02d:%02d", (ticks / 1000 + 6) % 24, ticks % 1000 * 60 / 1000));
+        }
+        if (Feature.PLAYTIME.active()) {
+            long sec = (System.currentTimeMillis() - START) / 1000;
+            info.add(String.format("У грі: %d:%02d:%02d", sec / 3600, sec / 60 % 60, sec % 60));
+        }
+        if (Feature.SERVER_IP.active() && client.getCurrentServerEntry() != null) {
+            info.add("Сервер: " + client.getCurrentServerEntry().address);
+        }
+        if (Feature.MEMORY.active()) {
+            Runtime rt = Runtime.getRuntime();
+            info.add("RAM: " + (rt.totalMemory() - rt.freeMemory()) / 1048576 + " / " + rt.maxMemory() / 1048576 + " MB");
         }
         for (String line : info) {
             box(ctx, font, line, 2, y, 0xFFFFFFFF);
@@ -111,7 +123,7 @@ public final class Hud {
         int my = 4;
         for (Feature f : list) {
             int i = f.ordinal();
-            boolean shown = Feature.MODULE_LIST.enabled && f.enabled
+            boolean shown = Feature.MODULE_LIST.active() && f.active()
                     && f != Feature.MODULE_LIST && f != Feature.WATERMARK;
             slide[i] = Draw.approach(slide[i], shown ? 1f : 0f, step);
             if (slide[i] < 0.02f || my > height - 110) continue;
@@ -125,17 +137,17 @@ public final class Hud {
 
         // Зліва знизу: клавіші та CPS
         int ky = height - 92;
-        if (Feature.KEYSTROKES.enabled) {
+        if (Feature.KEYSTROKES.active()) {
             key(ctx, font, "W", client.options.forwardKey, 26, ky, 20);
             key(ctx, font, "A", client.options.leftKey, 4, ky + 22, 20);
             key(ctx, font, "S", client.options.backKey, 26, ky + 22, 20);
             key(ctx, font, "D", client.options.rightKey, 48, ky + 22, 20);
             key(ctx, font, "SPACE", client.options.jumpKey, 4, ky + 44, 64);
         }
-        if (Feature.CPS.enabled) box(ctx, font, leftClicks.size() + " | " + rightClicks.size() + " CPS", 4, ky + 68, 0xFFFFFFFF);
+        if (Feature.CPS.active()) box(ctx, font, leftClicks.size() + " | " + rightClicks.size() + " CPS", 4, ky + 68, 0xFFFFFFFF);
 
         // Броня з міцністю
-        if (Feature.ARMOR.enabled) {
+        if (Feature.ARMOR.active()) {
             EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
             int ay = height - 90;
             for (EquipmentSlot slot : slots) {
@@ -150,7 +162,7 @@ public final class Hud {
             }
         }
 
-        if (Feature.EFFECTS.enabled) {
+        if (Feature.EFFECTS.active()) {
             int ey = height / 2 - 40;
             for (StatusEffectInstance effect : player.getStatusEffects()) {
                 String time = effect.isInfinite() ? "∞"
@@ -164,7 +176,7 @@ public final class Hud {
 
         // Панель цілі
         LivingEntity target = Target.current;
-        if (Feature.TARGET_HUD.enabled && target != null) {
+        if (Feature.TARGET_HUD.active() && target != null) {
             int x = width / 2 + 18, ty = height / 2 + 14;
             float ratio = Math.max(0f, Math.min(1f, target.getHealth() / target.getMaxHealth()));
             health = Draw.approach(health, ratio, counter.getDynamicDeltaTicks() * 0.25f);
@@ -176,7 +188,7 @@ public final class Hud {
             Draw.round(ctx, x + 8, ty + 30, Math.max(4, (int) (116 * health)), 4, 2, Config.color(0));
         }
 
-        if (Feature.CROSSHAIR.enabled && client.options.getPerspective().isFirstPerson()) {
+        if (Feature.CROSSHAIR.active() && client.options.getPerspective().isFirstPerson()) {
             int cx = width / 2, cy = height / 2, c = Config.color(0);
             float charge = player.getAttackCooldownProgress(0f);
             int gap = 2 + (int) ((1f - charge) * 4);
@@ -187,15 +199,17 @@ public final class Hud {
             if (charge < 1f) ctx.fill(cx - 8, cy + 14, cx - 8 + (int) (17 * charge), cy + 16, c);
         }
 
+        Extras.render(ctx, client, player, width, height);
+
         long since = System.currentTimeMillis() - noticeAt;
-        if (Feature.NOTIFICATIONS.enabled && noticeFeature != null && since < 2000) {
+        if (Feature.NOTIFICATIONS.active() && noticeFeature != null && since < 2000) {
             String text = noticeFeature.title + (noticeFeature.enabled ? ": увімкнено" : ": вимкнено");
             int w = font.getWidth(text) + 16;
             float in = Math.min(1f, Math.min(since, 2000 - since) / 250f);
             int x = width - (int) (w * in) - 4;
-            Draw.round(ctx, x, height - 112, w, 18, 6, BG);
-            Draw.accent(ctx, x + 6, height - 96, w - 12, 1);
-            ctx.drawTextWithShadow(font, text, x + 8, height - 107, 0xFFFFFFFF);
+            Draw.round(ctx, x, height - 180, w, 18, 6, BG);
+            Draw.accent(ctx, x + 6, height - 164, w - 12, 1);
+            ctx.drawTextWithShadow(font, text, x + 8, height - 175, 0xFFFFFFFF);
         }
     }
 
