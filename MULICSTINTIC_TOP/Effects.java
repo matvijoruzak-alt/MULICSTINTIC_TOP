@@ -136,7 +136,7 @@ public final class Effects {
     public static void hit(MinecraftClient client, LivingEntity entity) {
         double y = entity.getY() + entity.getHeight() / 2;
         for (int i = 0; i < 20; i++) {
-            client.world.addParticleClient(i % 2 == 0 ? ParticleTypes.ENCHANTED_HIT : ParticleTypes.FIREWORK,
+            particle(client, i % 2 == 0 ? ParticleTypes.ENCHANTED_HIT : ParticleTypes.FIREWORK,
                     entity.getX(), y, entity.getZ(),
                     (Math.random() - 0.5) * 0.6, (Math.random() - 0.3) * 0.5, (Math.random() - 0.5) * 0.6);
         }
@@ -151,7 +151,7 @@ public final class Effects {
 
     public static void kill(MinecraftClient client, LivingEntity entity) {
         for (int i = 0; i < 80; i++) {
-            client.world.addParticleClient(ParticleTypes.TOTEM_OF_UNDYING,
+            particle(client, ParticleTypes.TOTEM_OF_UNDYING,
                     entity.getX(), entity.getY() + 1, entity.getZ(),
                     (Math.random() - 0.5), Math.random(), (Math.random() - 0.5));
         }
@@ -189,6 +189,11 @@ public final class Effects {
     }
 
     private static void add(MinecraftClient client, ParticleEffect effect, double x, double y, double z) {
-        client.world.addParticleClient(effect, x, y, z, 0, 0, 0);
+        particle(client, effect, x, y, z, 0, 0, 0);
+    }
+
+    private static void particle(MinecraftClient client, ParticleEffect effect,
+                                 double x, double y, double z, double vx, double vy, double vz) {
+        client.particleManager.addParticle(effect, x, y, z, vx, vy, vz);
     }
 }
