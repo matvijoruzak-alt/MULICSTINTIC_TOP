@@ -28,6 +28,7 @@ public enum Feature {
     HELD_DURABILITY(Category.COMBAT, "Прочность в руке", true),
     INVENTORY(Category.COMBAT, "Инвентарь на экране", false),
 
+    COLOR_DUST(Category.WORLD, "Цветная пыль", false),
     CHINA_HAT(Category.WORLD, "Шляпа", true),
     HALO(Category.WORLD, "Нимб", false),
     WINGS(Category.WORLD, "Крылья", true),

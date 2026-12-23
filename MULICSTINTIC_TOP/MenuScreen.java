@@ -77,8 +77,12 @@ public class MenuScreen extends Screen {
         String pages = "<   " + (page + 1) + " / " + pageCount() + "   >";
         Draw.round(ctx, x + W - 90, y + H - 24, 80, 18, 6, 0xFF22222F);
         ctx.drawCenteredTextWithShadow(textRenderer, pages, x + W - 50, y + H - 19, 0xFFFFFFFF);
+        if (client.player != null) {
+            Draw.round(ctx, x + W - 170, y + H - 24, 74, 18, 6, Draw.alpha(Config.color(0), 110));
+            ctx.drawCenteredTextWithShadow(textRenderer, "Двигать HUD", x + W - 133, y + H - 19, 0xFFFFFFFF);
+        }
         if (Feature.onServer && Feature.SERVER_SAFE.enabled) {
-            ctx.drawTextWithShadow(textRenderer, "Жёлтые: выкл. здесь", x + SIDE + 12, y + H - 19, 0xFFE0A040);
+            ctx.drawTextWithShadow(textRenderer, "Жёлтые: выкл.", x + SIDE + 12, y + H - 19, 0xFFE0A040);
         }
     }
 
@@ -97,6 +101,10 @@ public class MenuScreen extends Screen {
         }
         if (inside(mx, my, x + 6, y + H - 24, SIDE - 12, 18)) {
             Config.theme = (Config.theme + 1) % Config.THEMES.length;
+            return true;
+        }
+        if (client.player != null && inside(mx, my, x + W - 170, y + H - 24, 74, 18)) {
+            client.setScreen(new HudEditorScreen());
             return true;
         }
         if (inside(mx, my, x + W - 90, y + H - 24, 80, 18)) {

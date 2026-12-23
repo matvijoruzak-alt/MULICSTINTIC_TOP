@@ -2,6 +2,7 @@ package top.mulicstintic;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.client.particle.Particle;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleEffect;
@@ -179,6 +180,7 @@ public final class Effects {
     }
 
     private static ParticleEffect dust(int offset, float size) {
+        if (!Feature.COLOR_DUST.active()) return ParticleTypes.END_ROD;
         return new DustParticleEffect(Config.color(offset) & 0xFFFFFF, size);
     }
 
@@ -196,6 +198,8 @@ public final class Effects {
 
     private static void particle(MinecraftClient client, ParticleEffect effect,
                                  double x, double y, double z, double vx, double vy, double vz) {
-        client.particleManager.addParticle(effect, x, y, z, vx, vy, vz);
+        Particle spawned = client.particleManager.addParticle(effect, x, y, z, vx, vy, vz);
+        // коротке життя, щоб іскри не тягнулися шлейфом за гравцем
+        if (spawned != null && effect == ParticleTypes.END_ROD) spawned.setMaxAge(8);
     }
 }

@@ -72,11 +72,14 @@ public final class Overlay {
         if (Feature.HURT_FLASH.active() && player.hurtTime > 0) {
             ctx.fill(0, 0, width, height, Draw.alpha(0xFF2030, player.hurtTime * 7));
         }
+        Layout.HEALTH.push(ctx);
         if (Feature.HEALTH_BAR.active()) {
             float ratio = Math.max(0f, Math.min(1f, player.getHealth() / player.getMaxHealth()));
             Draw.round(ctx, cx - 60, height - 68, 120, 6, 3, Draw.PANEL);
             Draw.round(ctx, cx - 60, height - 68, Math.max(6, (int) (120 * ratio)), 6, 3, Config.color(0));
         }
+        Layout.pop(ctx);
+        Layout.CLOCK.push(ctx);
         if (Feature.BIG_CLOCK.active()) {
             ctx.getMatrices().pushMatrix();
             ctx.getMatrices().translate(cx, height / 4f);
@@ -84,6 +87,7 @@ public final class Overlay {
             ctx.drawCenteredTextWithShadow(client.textRenderer, LocalTime.now().format(CLOCK), 0, 0, Config.color(0));
             ctx.getMatrices().popMatrix();
         }
+        Layout.pop(ctx);
         long played = now - START;
         if (Feature.BREAK_REMINDER.active() && played > 3_600_000 && played % 3_600_000 < 10_000) {
             ctx.drawCenteredTextWithShadow(client.textRenderer, "Прошёл час игры. Сделай перерыв!",

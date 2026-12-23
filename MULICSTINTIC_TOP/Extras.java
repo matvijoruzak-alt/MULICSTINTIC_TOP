@@ -49,6 +49,7 @@ public final class Extras {
             ctx.fillGradient(0, height - 40, width, height, 0x00FF2030, red);
         }
 
+        Layout.TOP.push(ctx);
         if (Feature.COMPASS.active()) {
             float yaw = MathHelper.wrapDegrees(player.getYaw());
             String[] names = {"Ю", "ЮЗ", "З", "СЗ", "С", "СВ", "В", "ЮВ"};
@@ -78,11 +79,13 @@ public final class Extras {
         if (Feature.SPEED_GRAPH.active()) {
             graph(ctx, font, "Скорость", speed, cx - 62, top);
         }
+        Layout.pop(ctx);
 
         if (Feature.COMBO.active() && combo > 1) {
             ctx.drawCenteredTextWithShadow(font, combo + " комбо", cx, height / 2 + 24, Config.color(combo));
         }
 
+        Layout.ITEMS.push(ctx);
         if (Feature.ITEM_COUNTS.active()) {
             Item[] items = {Items.TOTEM_OF_UNDYING, Items.GOLDEN_APPLE, Items.ENDER_PEARL, Items.ARROW};
             int x = cx + 100;
@@ -98,13 +101,17 @@ public final class Extras {
                 x += 22;
             }
         }
+        Layout.pop(ctx);
 
         ItemStack held = player.getMainHandStack();
+        Layout.DURA.push(ctx);
         if (Feature.HELD_DURABILITY.active() && held.isDamageable()) {
             String left = (held.getMaxDamage() - held.getDamage()) + " / " + held.getMaxDamage();
             ctx.drawCenteredTextWithShadow(font, left, cx - 160, height - 14, 0xFFFFFFFF);
         }
+        Layout.pop(ctx);
 
+        Layout.INVENTORY.push(ctx);
         if (Feature.INVENTORY.active()) {
             int x0 = width - 9 * 18 - 6, y0 = height - 156;
             Draw.round(ctx, x0 - 3, y0 - 3, 9 * 18 + 6, 3 * 18 + 6, 6, Draw.PANEL);
@@ -116,6 +123,7 @@ public final class Extras {
                 ctx.drawStackOverlay(font, stack, x, y);
             }
         }
+        Layout.pop(ctx);
     }
 
     private static void graph(DrawContext ctx, TextRenderer font, String title, int[] data, int x, int y) {

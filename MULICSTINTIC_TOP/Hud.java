@@ -68,8 +68,9 @@ public final class Hud {
 
         // Лівий верхній кут
         int y = 4;
+        Layout.MARK.push(ctx);
         if (Feature.WATERMARK.active()) {
-            String name = "MULICSTINTIC_TOP v5";
+            String name = "MULICSTINTIC_TOP v8";
             int ping = 0;
             if (client.getNetworkHandler() != null) {
                 PlayerListEntry entry = client.getNetworkHandler().getPlayerListEntry(player.getUuid());
@@ -89,6 +90,7 @@ public final class Hud {
             ctx.drawTextWithShadow(font, stats, x + 9, y + 4, 0xFFDDDDDD);
             y += 20;
         }
+        Layout.pop(ctx);
         List<String> info = new ArrayList<>();
         if (Feature.COORDS.active()) {
             info.add(String.format("XYZ: %.1f / %.1f / %.1f", player.getX(), player.getY(), player.getZ()));
@@ -119,6 +121,7 @@ public final class Hud {
         }
         Info.add(info, client, player);
         int startY = y, lineX = 2, columnWidth = 0;
+        Layout.INFO.push(ctx);
         for (String line : info) {
             if (y > height - 112) {
                 y = startY;
@@ -129,12 +132,14 @@ public final class Hud {
             columnWidth = Math.max(columnWidth, font.getWidth(line));
             y += 12;
         }
+        Layout.pop(ctx);
 
         // Правий верхній кут: увімкнені функції з плавною появою
         List<Feature> list = new ArrayList<>(List.of(Feature.values()));
         list.sort(Comparator.comparingInt((Feature f) -> font.getWidth(f.title)).reversed());
         float step = counter.getDynamicDeltaTicks() * 0.3f;
         int my = 4;
+        Layout.MODULES.push(ctx);
         for (Feature f : list) {
             int i = f.ordinal();
             boolean shown = Feature.MODULE_LIST.active() && f.active()
@@ -148,8 +153,10 @@ public final class Hud {
             ctx.drawTextWithShadow(font, f.title, x + 4, my + 2, Config.color(my / 11));
             my += (int) Math.ceil(12 * slide[i]);
         }
+        Layout.pop(ctx);
 
         // Зліва знизу: клавіші та CPS
+        Layout.KEYS.push(ctx);
         int ky = height - 92;
         if (Feature.KEYSTROKES.active()) {
             key(ctx, font, "W", client.options.forwardKey, 26, ky, 20);
@@ -159,8 +166,10 @@ public final class Hud {
             key(ctx, font, "SPACE", client.options.jumpKey, 4, ky + 44, 64);
         }
         if (Feature.CPS.active()) box(ctx, font, leftClicks.size() + " | " + rightClicks.size() + " CPS", 4, ky + 68, 0xFFFFFFFF);
+        Layout.pop(ctx);
 
         // Броня з міцністю
+        Layout.ARMOR.push(ctx);
         if (Feature.ARMOR.active()) {
             EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
             int ay = height - 90;
@@ -175,7 +184,9 @@ public final class Hud {
                 ay += 18;
             }
         }
+        Layout.pop(ctx);
 
+        Layout.EFFECTS.push(ctx);
         if (Feature.EFFECTS.active()) {
             int ey = height / 2 - 40;
             for (StatusEffectInstance effect : player.getStatusEffects()) {
@@ -187,9 +198,11 @@ public final class Hud {
                 ey = Math.max(ey, y + 4) + 12;
             }
         }
+        Layout.pop(ctx);
 
         // Панель цілі
         LivingEntity target = Target.current;
+        Layout.TARGET.push(ctx);
         if (Feature.TARGET_HUD.active() && target != null) {
             int x = width / 2 + 18, ty = height / 2 + 14;
             float ratio = Math.max(0f, Math.min(1f, target.getHealth() / target.getMaxHealth()));
@@ -201,6 +214,7 @@ public final class Hud {
             Draw.round(ctx, x + 8, ty + 30, 116, 4, 2, 0xFF2A2A35);
             Draw.round(ctx, x + 8, ty + 30, Math.max(4, (int) (116 * health)), 4, 2, Config.color(0));
         }
+        Layout.pop(ctx);
 
         if (Feature.CROSSHAIR.active() && client.options.getPerspective().isFirstPerson()) {
             int cx = width / 2, cy = height / 2, c = Config.color(0);

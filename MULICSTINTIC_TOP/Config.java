@@ -36,6 +36,10 @@ public final class Config {
             for (Feature f : Feature.values()) {
                 f.enabled = Boolean.parseBoolean(p.getProperty(f.name(), String.valueOf(f.enabled)));
             }
+            for (Layout e : Layout.values()) {
+                e.x = Integer.parseInt(p.getProperty("pos." + e.name() + ".x", "0"));
+                e.y = Integer.parseInt(p.getProperty("pos." + e.name() + ".y", "0"));
+            }
             theme = Math.floorMod(Integer.parseInt(p.getProperty("theme", "0")), THEMES.length);
         } catch (IOException | NumberFormatException e) {
             System.err.println("[MULICSTINTIC_TOP] config load failed: " + e.getMessage());
@@ -45,6 +49,10 @@ public final class Config {
     public static void save() {
         Properties p = new Properties();
         for (Feature f : Feature.values()) p.setProperty(f.name(), String.valueOf(f.enabled));
+        for (Layout e : Layout.values()) {
+            p.setProperty("pos." + e.name() + ".x", String.valueOf(e.x));
+            p.setProperty("pos." + e.name() + ".y", String.valueOf(e.y));
+        }
         p.setProperty("theme", String.valueOf(theme));
         try (OutputStream out = Files.newOutputStream(FILE)) {
             p.store(out, "MULICSTINTIC_TOP");
