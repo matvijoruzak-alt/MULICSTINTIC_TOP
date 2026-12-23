@@ -33,24 +33,24 @@ public final class Info {
     public static void add(List<String> out, MinecraftClient client, ClientPlayerEntity player) {
         BlockPos pos = player.getBlockPos();
         if (Feature.BIOME.active()) {
-            out.add("Біом: " + client.world.getBiome(pos).getKey().map(k -> k.getValue().getPath()).orElse("?"));
+            out.add("Биом: " + client.world.getBiome(pos).getKey().map(k -> k.getValue().getPath()).orElse("?"));
         }
-        if (Feature.DIMENSION.active()) out.add("Вимір: " + client.world.getRegistryKey().getValue().getPath());
+        if (Feature.DIMENSION.active()) out.add("Измерение: " + client.world.getRegistryKey().getValue().getPath());
         if (Feature.CHUNK.active()) out.add("Чанк: " + (pos.getX() >> 4) + ", " + (pos.getZ() >> 4));
         if (Feature.ANGLES.active()) {
-            out.add(String.format("Кути: %.0f / %.0f", net.minecraft.util.math.MathHelper.wrapDegrees(player.getYaw()),
+            out.add(String.format("Углы: %.0f / %.0f", net.minecraft.util.math.MathHelper.wrapDegrees(player.getYaw()),
                     player.getPitch()));
         }
         if (Feature.BLOCK_UNDER.active()) {
-            out.add("Під ногами: " + client.world.getBlockState(pos.down()).getBlock().getName().getString());
+            out.add("Под ногами: " + client.world.getBlockState(pos.down()).getBlock().getName().getString());
         }
-        if (Feature.LIGHT.active()) out.add("Світло: " + client.world.getLightLevel(pos));
+        if (Feature.LIGHT.active()) out.add("Свет: " + client.world.getLightLevel(pos));
         if (Feature.DAY.active()) out.add("День: " + (client.world.getTimeOfDay() / 24000 + 1));
-        if (Feature.HEALTH.active()) out.add(String.format("Здоров'я: %.1f", player.getHealth()));
-        if (Feature.HUNGER.active()) out.add("Ситість: " + player.getHungerManager().getFoodLevel() + " / 20");
+        if (Feature.HEALTH.active()) out.add(String.format("Здоровье: %.1f", player.getHealth()));
+        if (Feature.HUNGER.active()) out.add("Сытость: " + player.getHungerManager().getFoodLevel() + " / 20");
         if (Feature.ARMOR_POINTS.active()) out.add("Броня: " + player.getArmor() + " / 20");
-        if (Feature.XP_LEVEL.active()) out.add("Досвід: " + player.experienceLevel);
-        if (Feature.AIR.active()) out.add("Повітря: " + Math.max(0, player.getAir() / 20) + " с");
+        if (Feature.XP_LEVEL.active()) out.add("Опыт: " + player.experienceLevel);
+        if (Feature.AIR.active()) out.add("Воздух: " + Math.max(0, player.getAir() / 20) + " с");
         if (Feature.DATE.active()) out.add(LocalDate.now().format(DATE));
         if (Feature.ONLINE.active() && client.getNetworkHandler() != null) {
             out.add("Онлайн: " + client.getNetworkHandler().getPlayerList().size());
@@ -61,7 +61,7 @@ public final class Info {
         if (Feature.NETHER_COORDS.active()) {
             boolean nether = client.world.getRegistryKey().getValue().getPath().equals("the_nether");
             double k = nether ? 8 : 0.125;
-            out.add(String.format((nether ? "Верхній світ" : "Незер") + ": %.0f / %.0f", player.getX() * k, player.getZ() * k));
+            out.add(String.format((nether ? "Верхний мир" : "Незер") + ": %.0f / %.0f", player.getX() * k, player.getZ() * k));
         }
         if (Feature.FPS_STATS.active()) {
             int min = Integer.MAX_VALUE, sum = 0, count = Math.max(1, Math.min(sample, samples.length));
@@ -69,17 +69,17 @@ public final class Info {
                 min = Math.min(min, samples[i]);
                 sum += samples[i];
             }
-            out.add("FPS мін/сер: " + min + " / " + sum / count);
+            out.add("FPS мин/сред: " + min + " / " + sum / count);
         }
-        if (Feature.JUMPS.active()) out.add("Стрибків: " + jumps);
-        if (Feature.HITS.active()) out.add("Ударів: " + Extras.totalHits);
+        if (Feature.JUMPS.active()) out.add("Прыжков: " + jumps);
+        if (Feature.HITS.active()) out.add("Ударов: " + Extras.totalHits);
         if (Feature.FREE_SLOTS.active()) {
             int free = 0;
             for (int i = 0; i < 36; i++) if (player.getInventory().getStack(i).isEmpty()) free++;
-            out.add("Вільних слотів: " + free);
+            out.add("Свободных слотов: " + free);
         }
         if (Feature.HELD_NAME.active() && !player.getMainHandStack().isEmpty()) {
-            out.add("У руці: " + player.getMainHandStack().getName().getString());
+            out.add("В руке: " + player.getMainHandStack().getName().getString());
         }
     }
 }

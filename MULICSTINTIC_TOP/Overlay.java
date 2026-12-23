@@ -86,7 +86,7 @@ public final class Overlay {
         }
         long played = now - START;
         if (Feature.BREAK_REMINDER.active() && played > 3_600_000 && played % 3_600_000 < 10_000) {
-            ctx.drawCenteredTextWithShadow(client.textRenderer, "Минула година гри. Зроби перерву!",
+            ctx.drawCenteredTextWithShadow(client.textRenderer, "Прошёл час игры. Сделай перерыв!",
                     cx, height / 3, 0xFFFFD060);
         }
     }

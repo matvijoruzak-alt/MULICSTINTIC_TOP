@@ -10,8 +10,8 @@ import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.text.Text;
 
 public class MainMenuScreen extends Screen {
-    private static final String[] BUTTONS = {"Одиночна гра", "Мережева гра", "Налаштування",
-            "Візуали", "Звичайне меню", "Вийти з гри"};
+    private static final String[] BUTTONS = {"Одиночная игра", "Сетевая игра", "Настройки",
+            "Визуалы", "Обычное меню", "Выйти из игры"};
     public static boolean vanilla;
     private final float[] hover = new float[BUTTONS.length];
 

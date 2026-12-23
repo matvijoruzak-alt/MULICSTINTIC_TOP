@@ -51,7 +51,7 @@ public final class Extras {
 
         if (Feature.COMPASS.active()) {
             float yaw = MathHelper.wrapDegrees(player.getYaw());
-            String[] names = {"Пд", "ПдЗх", "Зх", "ПнЗх", "Пн", "ПнСх", "Сх", "ПдСх"};
+            String[] names = {"Ю", "ЮЗ", "З", "СЗ", "С", "СВ", "В", "ЮВ"};
             Draw.round(ctx, cx - 80, top, 160, 14, 6, Draw.PANEL);
             for (int i = 0; i < names.length; i++) {
                 float diff = MathHelper.wrapDegrees(i * 45 - yaw);
@@ -76,7 +76,7 @@ public final class Extras {
             top += 38;
         }
         if (Feature.SPEED_GRAPH.active()) {
-            graph(ctx, font, "Швидкість", speed, cx - 62, top);
+            graph(ctx, font, "Скорость", speed, cx - 62, top);
         }
 
         if (Feature.COMBO.active() && combo > 1) {

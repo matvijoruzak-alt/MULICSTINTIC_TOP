@@ -78,7 +78,7 @@ public class MenuScreen extends Screen {
         Draw.round(ctx, x + W - 90, y + H - 24, 80, 18, 6, 0xFF22222F);
         ctx.drawCenteredTextWithShadow(textRenderer, pages, x + W - 50, y + H - 19, 0xFFFFFFFF);
         if (Feature.onServer && Feature.SERVER_SAFE.enabled) {
-            ctx.drawTextWithShadow(textRenderer, "Жовті: вимкнені тут", x + SIDE + 12, y + H - 19, 0xFFE0A040);
+            ctx.drawTextWithShadow(textRenderer, "Жёлтые: выкл. здесь", x + SIDE + 12, y + H - 19, 0xFFE0A040);
         }
     }
 

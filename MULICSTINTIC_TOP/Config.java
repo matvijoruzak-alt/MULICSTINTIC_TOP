@@ -10,7 +10,7 @@ import java.nio.file.Path;
 import java.util.Properties;
 
 public final class Config {
-    public static final String[] THEMES = {"Веселка", "Фіолетова", "Блакитна", "Червона", "Зелена"};
+    public static final String[] THEMES = {"Радуга", "Фиолетовая", "Голубая", "Красная", "Зелёная"};
     public static int theme = 0;
 
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("mulicstintic_top.properties");

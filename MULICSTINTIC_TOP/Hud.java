@@ -52,8 +52,7 @@ public final class Hud {
     public static void render(DrawContext ctx, RenderTickCounter counter) {
         MinecraftClient client = MinecraftClient.getInstance();
         ClientPlayerEntity player = client.player;
-        if (player == null || client.world == null || client.options.hudHidden
-                || client.getDebugHud().shouldShowDebugHud()) return;
+        if (player == null || client.world == null || client.options.hudHidden) return;
 
         TextRenderer font = client.textRenderer;
         int width = ctx.getScaledWindowWidth();
@@ -68,7 +67,7 @@ public final class Hud {
         // Лівий верхній кут
         int y = 4;
         if (Feature.WATERMARK.active()) {
-            String name = "MULICSTINTIC_TOP";
+            String name = "MULICSTINTIC_TOP v5";
             int ping = 0;
             if (client.getNetworkHandler() != null) {
                 PlayerListEntry entry = client.getNetworkHandler().getPlayerListEntry(player.getUuid());
@@ -92,17 +91,17 @@ public final class Hud {
         if (Feature.COORDS.active()) {
             info.add(String.format("XYZ: %.1f / %.1f / %.1f", player.getX(), player.getY(), player.getZ()));
         }
-        if (Feature.DIRECTION.active()) info.add("Напрямок: " + player.getHorizontalFacing().asString());
+        if (Feature.DIRECTION.active()) info.add("Направление: " + player.getHorizontalFacing().asString());
         if (Feature.SPEED.active()) {
-            info.add(String.format("Швидкість: %.2f б/с", player.getVelocity().horizontalLength() * 20));
+            info.add(String.format("Скорость: %.2f б/с", player.getVelocity().horizontalLength() * 20));
         }
         if (Feature.GAME_TIME.active()) {
             long ticks = client.world.getTimeOfDay() % 24000;
-            info.add(String.format("У світі: %02d:%02d", (ticks / 1000 + 6) % 24, ticks % 1000 * 60 / 1000));
+            info.add(String.format("В мире: %02d:%02d", (ticks / 1000 + 6) % 24, ticks % 1000 * 60 / 1000));
         }
         if (Feature.PLAYTIME.active()) {
             long sec = (System.currentTimeMillis() - START) / 1000;
-            info.add(String.format("У грі: %d:%02d:%02d", sec / 3600, sec / 60 % 60, sec % 60));
+            info.add(String.format("В игре: %d:%02d:%02d", sec / 3600, sec / 60 % 60, sec % 60));
         }
         if (Feature.SERVER_IP.active() && client.getCurrentServerEntry() != null) {
             info.add("Сервер: " + client.getCurrentServerEntry().address);
@@ -212,7 +211,7 @@ public final class Hud {
 
         long since = System.currentTimeMillis() - noticeAt;
         if (Feature.NOTIFICATIONS.active() && noticeFeature != null && since < 2000) {
-            String text = noticeFeature.title + (noticeFeature.enabled ? ": увімкнено" : ": вимкнено");
+            String text = noticeFeature.title + (noticeFeature.enabled ? ": включено" : ": выключено");
             int w = font.getWidth(text) + 16;
             float in = Math.min(1f, Math.min(since, 2000 - since) / 250f);
             int x = width - (int) (w * in) - 4;
