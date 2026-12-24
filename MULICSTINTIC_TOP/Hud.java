@@ -70,7 +70,7 @@ public final class Hud {
         int y = 4;
         Layout.MARK.push(ctx);
         if (Feature.WATERMARK.active()) {
-            String name = "MULICSTINTIC_TOP v8";
+            String name = "MULICSTINTIC_TOP v9";
             int ping = 0;
             if (client.getNetworkHandler() != null) {
                 PlayerListEntry entry = client.getNetworkHandler().getPlayerListEntry(player.getUuid());

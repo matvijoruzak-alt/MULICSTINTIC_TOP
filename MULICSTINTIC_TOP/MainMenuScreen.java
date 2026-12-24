@@ -11,7 +11,7 @@ import net.minecraft.text.Text;
 
 public class MainMenuScreen extends Screen {
     private static final String[] BUTTONS = {"Одиночная игра", "Сетевая игра", "Настройки",
-            "Визуалы", "Обычное меню", "Выйти из игры"};
+            "Визуалы", "Аккаунты", "Обычное меню", "Выйти из игры"};
     public static boolean vanilla;
     private final float[] hover = new float[BUTTONS.length];
 
@@ -74,7 +74,8 @@ public class MainMenuScreen extends Screen {
                 case 1 -> client.setScreen(new MultiplayerScreen(this));
                 case 2 -> client.setScreen(new OptionsScreen(this, client.options));
                 case 3 -> client.setScreen(new MenuScreen(this));
-                case 4 -> {
+                case 4 -> client.setScreen(new AccountScreen(this));
+                case 5 -> {
                     vanilla = true;
                     client.setScreen(new TitleScreen());
                 }
