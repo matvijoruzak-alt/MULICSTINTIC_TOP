@@ -29,6 +29,12 @@ public enum Feature {
     INVENTORY(Category.COMBAT, "Инвентарь на экране", false),
 
     COLOR_DUST(Category.WORLD, "Цветная пыль", false),
+    HIT_READY(Category.COMBAT, "Удар готов", true),
+    TOTEM_WARN(Category.COMBAT, "Напомнить о тотеме", true),
+    ARMOR_WARN(Category.COMBAT, "Ломается броня", true),
+    EFFECT_WARN(Category.COMBAT, "Кончается эффект", true),
+    ITEM_COOLDOWN(Category.COMBAT, "Перезарядка предмета", true),
+
     CHINA_HAT(Category.WORLD, "Шляпа", true),
     HALO(Category.WORLD, "Нимб", false),
     WINGS(Category.WORLD, "Крылья", true),

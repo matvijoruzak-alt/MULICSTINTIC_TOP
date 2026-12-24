@@ -70,7 +70,7 @@ public final class Hud {
         int y = 4;
         Layout.MARK.push(ctx);
         if (Feature.WATERMARK.active()) {
-            String name = "MULICSTINTIC_TOP v9";
+            String name = "MULICSTINTIC_TOP v10";
             int ping = 0;
             if (client.getNetworkHandler() != null) {
                 PlayerListEntry entry = client.getNetworkHandler().getPlayerListEntry(player.getUuid());
@@ -229,6 +229,7 @@ public final class Hud {
 
         Extras.render(ctx, client, player, width, height);
         Overlay.render(ctx, client, player, width, height);
+        Pvp.render(ctx, client, player, width, height);
 
         long since = System.currentTimeMillis() - noticeAt;
         if (Feature.NOTIFICATIONS.active() && noticeFeature != null && since < 2000) {

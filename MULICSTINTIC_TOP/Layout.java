@@ -6,7 +6,7 @@ import net.minecraft.client.gui.DrawContext;
 public enum Layout {
     MARK("Водяной знак"), INFO("Информация"), EFFECTS("Эффекты"), KEYS("Клавиши"), ARMOR("Броня"),
     MODULES("Список функций"), TARGET("Панель цели"), TOP("Компас и графики"), ITEMS("Предметы"),
-    DURA("Прочность"), INVENTORY("Инвентарь"), HEALTH("Здоровье"), CLOCK("Часы");
+    DURA("Прочность"), PVP("PvP подсказки"), INVENTORY("Инвентарь"), HEALTH("Здоровье"), CLOCK("Часы");
 
     public final String title;
     public int x, y;
@@ -27,6 +27,7 @@ public enum Layout {
             case TARGET -> new int[]{w / 2 + 18, h / 2 + 14, 132, 38};
             case TOP -> new int[]{w / 2 - 80, 4, 160, 32};
             case ITEMS -> new int[]{w / 2 + 100, h - 20, 88, 18};
+            case PVP -> new int[]{w / 2 - 80, h / 2 + 40, 160, 40};
             case DURA -> new int[]{w / 2 - 190, h - 16, 60, 12};
             case INVENTORY -> new int[]{w - 171, h - 159, 168, 60};
             case HEALTH -> new int[]{w / 2 - 60, h - 68, 120, 8};
